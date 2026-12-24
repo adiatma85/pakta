@@ -1,0 +1,255 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Todo API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/todos": {
+      "get": {
+        "tags": [
+          "Todos"
+        ],
+        "summary": "List todos",
+        "operationId": "list-todos",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "description": "Only todos with this status",
+            "schema": {
+              "description": "Only todos with this status",
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "todo",
+                "in-progress",
+                "done",
+                null
+              ]
+            },
+            "style": "form"
+          }
+        ],
+        "responses": {
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Todo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Todos"
+        ],
+        "summary": "Create a todo",
+        "operationId": "create-todo",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTodo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/todos/{id}": {
+      "get": {
+        "tags": [
+          "Todos"
+        ],
+        "summary": "Get a todo",
+        "operationId": "get-todo",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0
+            },
+            "style": "simple"
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Todo"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateTodo": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Shown on the board",
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "FieldError": {
+        "description": "One invalid value in a request",
+        "type": "object",
+        "properties": {
+          "location": {
+            "description": "Where the value is, for example `body.title`",
+            "type": "string"
+          },
+          "message": {
+            "description": "What is wrong with it. Never repeats the value itself.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "location",
+          "message"
+        ]
+      },
+      "Problem": {
+        "description": "Error response, as defined by RFC 9457. Return it from a handler as\n `Result<T, Problem>`.",
+        "type": "object",
+        "properties": {
+          "title": {
+            "description": "Short name of the error, the same for every error with this status",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong with this request",
+            "type": "string"
+          },
+          "errors": {
+            "description": "Every invalid field, when validation failed",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "status": {
+            "description": "HTTP status code",
+            "type": "integer",
+            "format": "uint16",
+            "maximum": 65535,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "detail"
+        ]
+      },
+      "Status": {
+        "type": "string",
+        "enum": [
+          "todo",
+          "in-progress",
+          "done"
+        ]
+      },
+      "Todo": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 0
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status"
+        ]
+      }
+    }
+  }
+}
